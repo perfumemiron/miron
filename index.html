@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>Grande Fragrances</title>
+
+<style>
+body { margin:0; font-family:Arial; }
+
+/* HEADER */
+header {
+    background:#8B0000;
+    color:white;
+    padding:15px;
+    display:flex;
+    justify-content:space-between;
+}
+.logo { font-size:22px; font-weight:bold; }
+nav a { color:white; cursor:pointer; }
+
+/* SEARCH */
+.search { text-align:center; padding:5px; }
+.search input { width:80%; padding:10px; }
+
+/* FILTER */
+.filter {
+    text-align:center;
+    margin:10px;
+}
+
+/* SLIDER */
+.slider {
+    width:100%;
+    height:420px;
+    overflow:hidden;
+}
+.slider img {
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    transition:0.5s;
+}
+
+/* PRODUCTS */
+.products {
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+}
+.product {
+    border:1px solid #ccc;
+    padding:15px;
+    margin:10px;
+    width:220px;
+    text-align:center;
+    opacity:0;
+    transform:translateY(20px);
+    animation:fadeIn 0.5s forwards;
+}
+.product img {
+    width:100%;
+    height:260px;
+    object-fit:cover;
+}
+
+button {
+    background:#8B0000;
+    color:white;
+    border:none;
+    padding:10px;
+    cursor:pointer;
+    margin-top:5px;
+}
+
+/* ANIMATION */
+@keyframes fadeIn {
+    to {
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+/* FLY EFFECT */
+.fly-img {
+    position:fixed;
+    z-index:1000;
+    transition: all 0.8s ease-in-out;
+    pointer-events:none;
+    border-radius:10px;
+}
+
+/* OVERLAY */
+#overlay {
+    position:fixed;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.5);
+    top:0;
+    left:0;
+    z-index:5;
+}
+
+/* CART */
+.cart {
+    position:fixed;
+    right:0;
+    top:0;
+    width:300px;
+    height:100%;
+    background:#fff;
+    padding:10px;
+    overflow:auto;
+    z-index:10;
+}
+
+/* FORM */
+.formBox {
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    background:white;
+    padding:20px;
+    width:300px;
+    z-index:20;
+    border:2px solid #8B0000;
+}
+.formBox input {
+    width:100%;
+    padding:10px;
+    margin:5px 0;
+}
+
+.hidden { display:none; }
+
+/* FOOTER */
+.footer {
+    background:#8B0000;
+    color:white;
+    padding:30px 20px;
+    margin-top:40px;
+}
+
+.footer-container {
+    display:flex;
+    justify-content:space-around;
+    flex-wrap:wrap;
+    text-align:center;
+}
+
+.footer h3 { margin-bottom:10px; }
+.footer p { margin:5px 0; }
+
+.footer a {
+    color:white;
+    text-decoration:none;
+}
+.footer a:hover {
+    text-decoration:underline;
+}
+
+.copy {
+    text-align:center;
+    margin-top:20px;
+    font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">Miron perfume</div>
+    <nav>
+        <a onclick="toggleCart()">Cart 🛒</a>
+    </nav>
+</header>
+
+<!-- SEARCH -->
+<div class="search">
+    <input type="text" id="searchInput" placeholder="Search perfumes..." onkeyup="searchProducts()">
+</div>
+
+<!-- FILTER BUTTONS -->
+<div class="filter">
+    <button onclick="filterCategory('men')">👨 رجالي</button>
+    <button onclick="filterCategory('women')">👩 حريمي</button>
+    <button onclick="filterSeason('summer')">☀️ صيفي</button>
+    <button onclick="filterSeason('winter')">❄️ شتوي</button>
+    <button onclick="displayProducts()">🔄 الكل</button>
+</div>
+
+<!-- SLIDER -->
+<div class="slider">
+    <img id="sliderImg" src="2.jpeg">
+</div>
+
+<div class="products" id="products"></div>
+
+<!-- OVERLAY -->
+<div id="overlay" class="hidden" onclick="closeAll()"></div>
+
+<!-- CART -->
+<div class="cart hidden" id="cart">
+    <div style="display:flex; justify-content:space-between;">
+        <h2>Cart</h2>
+        <span onclick="closeAll()" style="cursor:pointer;">❌</span>
+    </div>
+
+    <div id="cartItems"></div>
+    <h3 id="total"></h3>
+    <button onclick="openForm()">Buy Now</button>
+</div>
+
+<!-- FORM -->
+<div class="formBox hidden" id="formBox">
+    <div style="display:flex; justify-content:space-between;">
+        <h3>Checkout</h3>
+        <span onclick="closeAll()" style="cursor:pointer;">❌</span>
+    </div>
+
+    <input type="text" id="name" placeholder="الاسم الثلاثي">
+    <input type="text" id="address" placeholder="العنوان">
+    <input type="text" id="phone" placeholder="رقم الموبايل">
+
+    <button onclick="submitOrder()">تأكيد الشراء</button>
+</div>
+
+<script>
+
+/* PRODUCTS + CATEGORIES + SEASON */
+let products = [
+    {name:"Stronger With You Intensely", price:450, img:"i1.png", category:"men", season:"winter"},
+    {name:"Versace Dylan Blue", price:400, img:"i2.png", category:"men", season:"summer"},
+    {name:"Imperial Valley", price:500, img:"i3.png", category:"men", season:"all"},
+    {name:"Zara Gold", price:450, img:"i4.png", category:"men", season:"winter"},
+    {name:"Acqua di Gio", price:450, img:"i5.png", category:"men", season:"summer"},
+    {name:"Bleu de Chanel", price:450, img:"i6.png", category:"men", season:"summer"},
+
+    {name:"God of Fire", price:480, img:"i7.png", category:"men", season:"all"},
+    {name:"Le Beau Le Parfum", price:500, img:"i8.png", category:"men", season:"summer"},
+
+    {name:"La Belle Intense", price:480, img:"i9.png", category:"women", season:"winter"},
+    {name:"Burberry Her", price:450, img:"i10.png", category:"women", season:"summer"},
+    {name:"Libre Intense", price:450, img:"i11.png", category:"women", season:"winter"}
+];
+
+let cart = [];
+
+/* DISPLAY */
+function displayProducts(list = products){
+    let container = document.getElementById("products");
+    container.innerHTML="";
+    list.forEach((p,i)=>{
+        container.innerHTML += `
+        <div class="product">
+            <img src="${p.img}">
+            <h3>${p.name}</h3>
+            <p>E£${p.price}</p>
+            <button onclick="addToCart(${i}, this)">Buy</button>
+        </div>`;
+    });
+}
+
+/* SEARCH */
+function searchProducts(){
+    let value = document.getElementById("searchInput").value.toLowerCase();
+    let filtered = products.filter(p => p.name.toLowerCase().includes(value));
+    displayProducts(filtered);
+}
+
+/* FILTER CATEGORY */
+function filterCategory(type){
+    let filtered = products.filter(p => p.category === type);
+    displayProducts(filtered);
+}
+
+/* FILTER SEASON */
+function filterSeason(season){
+    let filtered = products.filter(p =>
+        p.season === season || p.season === "all"
+    );
+    displayProducts(filtered);
+}
+
+/* CART */
+function addToCart(index, btn){
+    let img = btn.parentElement.querySelector("img");
+    let rect = img.getBoundingClientRect();
+
+    let flyImg = img.cloneNode();
+    flyImg.classList.add("fly-img");
+
+    flyImg.style.left = rect.left + "px";
+    flyImg.style.top = rect.top + "px";
+    flyImg.style.width = rect.width + "px";
+
+    document.body.appendChild(flyImg);
+
+    let cartRect = document.querySelector("nav").getBoundingClientRect();
+
+    setTimeout(()=>{
+        flyImg.style.left = cartRect.left + "px";
+        flyImg.style.top = cartRect.top + "px";
+        flyImg.style.width = "30px";
+        flyImg.style.opacity = "0.5";
+    },10);
+
+    setTimeout(()=> flyImg.remove(),800);
+
+    let item = cart.find(p=>p.name===products[index].name);
+    if(item) item.qty++;
+    else cart.push({...products[index], qty:1});
+
+    updateCart();
+}
+
+/* UPDATE CART */
+function updateCart(){
+    let div = document.getElementById("cartItems");
+    let total = 0;
+    div.innerHTML="";
+
+    cart.forEach((item,i)=>{
+        let subtotal = item.price * item.qty;
+        total += subtotal;
+
+        div.innerHTML += `
+        <div>
+            ${item.name} (${item.qty}) = E£${subtotal}
+            <br>
+            <button onclick="changeQty(${i},1)">+</button>
+            <button onclick="changeQty(${i},-1)">-</button>
+        </div><hr>`;
+    });
+
+    document.getElementById("total").innerText = "Total: E£" + total;
+}
+
+/* CHANGE QTY */
+function changeQty(i,change){
+    cart[i].qty += change;
+    if(cart[i].qty<=0) cart.splice(i,1);
+    updateCart();
+}
+
+/* OPEN / CLOSE */
+function toggleCart(){
+    document.getElementById("cart").classList.toggle("hidden");
+    document.getElementById("overlay").classList.toggle("hidden");
+}
+
+function openForm(){
+    if(cart.length === 0){
+        alert("الكارت فاضي");
+        return;
+    }
+    document.getElementById("formBox").classList.remove("hidden");
+    document.getElementById("overlay").classList.remove("hidden");
+}
+
+function closeAll(){
+    document.getElementById("cart").classList.add("hidden");
+    document.getElementById("overlay").classList.add("hidden");
+    document.getElementById("formBox").classList.add("hidden");
+}
+
+/* SUBMIT */
+function submitOrder(){
+    let name = document.getElementById("name").value;
+    let address = document.getElementById("address").value;
+    let phone = document.getElementById("phone").value;
+
+    if(name && address && phone){
+        let message = "طلب جديد:%0A";
+        let total = 0;
+
+        cart.forEach(item=>{
+            let subtotal = item.price * item.qty;
+            total += subtotal;
+            message += `${item.name} x${item.qty} = E£${subtotal}%0A`;
+        });
+
+        message += `%0Aالإجمالي: E£${total}%0A`;
+        message += `%0Aالاسم: ${name}%0Aالعنوان: ${address}%0Aالموبايل: ${phone}`;
+
+        let yourNumber = "201094941397";
+        window.open(`https://wa.me/${yourNumber}?text=${message}`);
+
+        cart=[];
+        updateCart();
+        closeAll();
+    } else {
+        alert("من فضلك املأ كل البيانات");
+    }
+}
+
+/* SLIDER */
+let sliderImages = ["2.jpeg","3.jpeg","im3.png","4.jpeg","5.jpeg"];
+let currentSlide = 0;
+
+setInterval(()=>{
+    currentSlide++;
+    if(currentSlide >= sliderImages.length) currentSlide = 0;
+    document.getElementById("sliderImg").src = sliderImages[currentSlide];
+}, 2000);
+
+displayProducts();
+
+</script>
+
+</body>
+</html>
